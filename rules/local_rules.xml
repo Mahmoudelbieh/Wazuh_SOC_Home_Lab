@@ -1,0 +1,104 @@
+<!-- Custom Wazuh Detection Rules — Enterprise SOC Home Lab -->
+<!-- File Path on Wazuh Manager (RHEL 10): /var/ossec/etc/rules/local_rules.xml -->
+
+<!-- 1. SSH Failed Authentication Baseline Example -->
+<group name="local,syslog,sshd,">
+  <rule id="100001" level="5">
+    <if_sid>5716</if_sid>
+    <srcip>1.1.1.1</srcip>
+    <description>sshd: authentication failed from IP 1.1.1.1.</description>
+    <group>authentication_failed,pci_dss_10.2.4,pci_dss_10.2.5,</group>
+  </rule>
+</group>
+
+<!-- 2. Integration 1: FIM on /root (PCI-DSS 11.5 / NIST 800-53 SI.7) + VirusTotal Active Response -->
+<group name="syscheck,pci_dss_11.5,nist_800_53_SI.7,">
+  <rule id="100200" level="7">
+    <if_sid>550</if_sid>
+    <field name="file">/root</field>
+    <description>File modified in /root directory.</description>
+  </rule>
+  <rule id="100201" level="7">
+    <if_sid>554</if_sid>
+    <field name="file">/root</field>
+    <description>File added to /root directory.</description>
+  </rule>
+</group>
+
+<group name="virustotal,">
+  <rule id="100092" level="12">
+    <if_sid>657</if_sid>
+    <match>Successfully removed threat</match>
+    <description>$(parameters.program) removed threat located at $(parameters.alert.data.virustotal.source.file)</description>
+  </rule>
+  <rule id="100093" level="12">
+    <if_sid>657</if_sid>
+    <match>Error removing threat</match>
+    <description>Error removing threat located at $(parameters.alert.data.virustotal.source.file)</description>
+  </rule>
+</group>
+
+<!-- 3. Integration 2: Linux Kernel Auditing (auditd) + CDB Lookup List -->
+<group name="audit">
+  <rule id="100210" level="12">
+    <if_sid>80792</if_sid>
+    <list field="audit.command" lookup="match_key_value" check_value="red">etc/lists/suspicious-programs</list>
+    <description>Audit: Highly Suspicious Command executed: $(audit.exe)</description>
+    <group>audit_command,</group>
+  </rule>
+</group>
+
+<!-- 4. Integration 3: FIM Staging Directory + Local YARA Malware Scanning -->
+<group name="syscheck,">
+  <rule id="100300" level="7">
+    <if_sid>550</if_sid>
+    <field name="file">/tmp/yara/malware/</field>
+    <description>File modified in /tmp/yara/malware/ directory.</description>
+  </rule>
+  <rule id="100301" level="7">
+    <if_sid>554</if_sid>
+    <field name="file">/tmp/yara/malware/</field>
+    <description>File added to /tmp/yara/malware/ directory.</description>
+  </rule>
+</group>
+
+<group name="yara,">
+  <rule id="108000" level="0">
+    <decoded_as>yara_decoder</decoded_as>
+    <description>Yara grouping rule</description>
+  </rule>
+  <rule id="108001" level="12">
+    <if_sid>108000</if_sid>
+    <match>wazuh-yara: INFO - Scan result: </match>
+    <description>File "$(yara_scanned_file)" is a positive match. Yara rule: $(yara_rule)</description>
+  </rule>
+</group>
+
+<!-- 5. Integration 4: Live Process Monitoring (Netcat Listener Detection) -->
+<group name="ossec,">
+  <rule id="100050" level="0">
+    <if_sid>530</if_sid>
+    <match>^ossec: output: 'process list'</match>
+    <description>List of running processes.</description>
+    <group>process_monitor,</group>
+  </rule>
+  <rule id="100051" level="7" ignore="900">
+    <if_sid>100050</if_sid>
+    <match>nc -l</match>
+    <description>netcat listening for incoming connections.</description>
+    <group>process_monitor,</group>
+  </rule>
+</group>
+
+<!-- 6. Integration 5: Sysmon Event ID 1 — PowerShell Execution Detection (Wazuh 4.x Tuned Schema) -->
+<group name="sysmon,">
+  <rule id="255000" level="12">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image">\\powershell\.exe$|\\.ps1$|\\.ps2$</field>
+    <description>Sysmon - Event 1: Suspicious PowerShell Execution: $(win.eventdata.image)</description>
+    <group>sysmon_event1,powershell_execution,</group>
+    <mitre>
+      <id>T1059.001</id>
+    </mitre>
+  </rule>
+</group>
