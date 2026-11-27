@@ -329,4 +329,4 @@ wazuh-soc-home-lab/
 
 ---
 
-**Author:** Mahmoud Elbieh | IT Infrastructure & Cybersecurity Engineer (CCNA, HCIA-Security)
+**Author:** Mahmoud Elbieh | SOC Analyst T1
