@@ -1,10 +1,6 @@
 # Enterprise SOC Home Lab: Multi-Node Wazuh SIEM/XDR, Threat Intelligence & Detection Engineering
 
-![Wazuh](https://img.shields.io/badge/Wazuh-v4.14.9-0077B6?style=for-the-badge&logo=wazuh&logoColor=white)
-![RHEL 10](https://img.shields.io/badge/RHEL-10-EE0000?style=for-the-badge&logo=redhat&logoColor=white)
-![Sysmon](https://img.shields.io/badge/Sysmon64-Event%20ID%201-0078D6?style=for-the-badge&logo=windows&logoColor=white)
-![MITRE ATT&CK](https://img.shields.io/badge/MITRE%20ATT%26CK-Mapped-D97706?style=for-the-badge)
-![Status](https://img.shields.io/badge/Lab%20Status-Validated-16A34A?style=for-the-badge)
+**Tech Stack:** `Wazuh v4.14.9` · `RHEL 10` · `Sysmon64 (Event ID 1)` · `VirusTotal Active Response` · `YARA` · `Auditd + CDB Lists` · `UFW` · `MITRE ATT&CK`
 
 ---
 
@@ -236,8 +232,6 @@ A custom high-severity rule (`Rule ID: 255000`, Level 12) was authored to alert 
 *Figure 12: Post-fix validation in Wazuh Threat Hunting (`Events` tab) confirming real-time Level 12 alerts under `Rule ID: 255000` for `powershell.exe` and `whoami.exe` on `PC_1`.*
 
 ---
-
-## 4. Host Hardening & Network Reconnaissance Validation
 
 ### Kali Linux Host Firewall Hardening (`UFW`)
 Configured **Uncomplicated Firewall (UFW)** on `kali-linux` (`192.168.1.7`) with a strict **default-deny incoming** and **allow outgoing** baseline, restricting inbound access exclusively to SSH (`22/tcp`) while preserving uninterrupted outbound Wazuh Agent telemetry (`1514/tcp`).
